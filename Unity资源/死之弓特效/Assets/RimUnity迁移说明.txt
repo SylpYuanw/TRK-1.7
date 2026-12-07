@@ -1,0 +1,53 @@
+RimUnity 1.7 工程迁移说明
+
+当前 Unity 工程：D:\UnityTest\unity_trk_35_1.7
+原 1.6 Unity 工程：D:\UnityTest\unity_trk_35
+两套工程使用同一个 Unity 2022.3.35f1 编辑器。
+
+相对 1.6 的功能适配改动：新增 1 个配置文件、修改 5 个文件。
+本说明及 Unity 自动生成的 .meta 是另加的说明文件，不计入上述功能改动数量。
+
+1. 新增导出配置
+D:\UnityTest\unity_trk_35_1.7\ProjectSettings\RimUnity.json
+保存工作区 Mod、游戏、ShaderTool 路径和 trk_bowofdeath_win 标签映射。
+
+2. 修改两个包配置文件
+D:\UnityTest\unity_trk_35_1.7\Packages\manifest.json
+D:\UnityTest\unity_trk_35_1.7\Packages\packages-lock.json
+接入 RimUnity Exporter 0.1.7，并安装 UGUI 1.0.0、TMP 3.0.6、Newtonsoft.Json 3.2.1 及其内置 UI 依赖。
+RimUnity 工具源码实际位置：D:\UnityTest\RimUnity_c0e241a\UnityPackage
+该包通过本地 Package 引用；Unity 的 Project 窗口中位于 Packages/RimUnity Exporter，不复制到 Assets。
+
+3. 修改打包入口
+D:\UnityTest\unity_trk_35_1.7\Assets\Editor\BowOfDeathBundleBuilder.cs
+Unity 菜单：死之弓 → 导出 1.7 RimUnity 明文资源
+调用官方 RimUnity ExportAll，生成 catalog、Shader 描述与 GLSL 依赖。
+构建管理器菜单：RimUnity → 明文资源构建管理器
+
+4. 修改预览与验证路径
+D:\UnityTest\unity_trk_35_1.7\Assets\Editor\BowOfDeathPreviewWindow.cs
+D:\UnityTest\unity_trk_35_1.7\Assets\Editor\BowOfDeathVerification.cs
+预览菜单：死之弓 → 蓄力特效预览与调参
+1.7 参数 XML：C:\Users\Administrator\Desktop\天翼种\鼠鼠收尾人们目前已到245679协会\1.7\Defs\Misc\Mote_BowOfDeath.xml
+两版共用贴图：C:\Users\Administrator\Desktop\天翼种\鼠鼠收尾人们目前已到245679协会\Textures
+两版共用音效：C:\Users\Administrator\Desktop\天翼种\鼠鼠收尾人们目前已到245679协会\Sounds
+两个版本的 Defs、Source、Assemblies 仍各自独立，LoadFolders 每版同时加载主目录与对应版本。
+
+当前内容 Mod 根目录：C:\Users\Administrator\Desktop\天翼种\鼠鼠收尾人们目前已到245679协会
+1.7 正式导出目录：C:\Users\Administrator\Desktop\天翼种\鼠鼠收尾人们目前已到245679协会\1.7\Data\RimUnity
+1.6 二进制 Shader 包目录：C:\Users\Administrator\Desktop\天翼种\鼠鼠收尾人们目前已到245679协会\1.6\AssetBundles
+游戏目录：D:\Steam\steamapps\common\RimWorld
+ShaderTool：D:\UnityTest\RimUnity_c0e241a\Tools\bin\ShaderTool\RimUnity.ShaderTool.exe
+
+四个 .shader 源文件与 1.6 相同，未修改公式、参数或新增特效。
+Wind、Charge 两个原有 Shader 参与 1.7 明文导出；Base、Streak 源文件保留。
+.NET 10 游戏侧工程：C:\Users\Administrator\Desktop\天翼种\鼠鼠收尾人们目前已到245679协会\1.7\Source\ClassLibrary1\ClassLibrary1.csproj
+
+官方导出报告：D:\UnityTest\unity_trk_35_1.7\Library\RimUnity\Reports\export.json
+迁移任务书：C:\Users\Administrator\Desktop\天翼种\鼠鼠收尾人们目前已到245679协会\迁移记录\1.6到1.7迁移执行任务书.md
+2026-10-16 核对状态：
+1.6 net472 和 1.7 net10 完整业务工程均编译成功，0 错误、0 警告。
+两套 Source 默认分别覆盖各自版本的 Assemblies/ClassLibrary1.dll；1.6 本次验证输出重定向到迁移记录/运行验证/Build16，原运行 DLL 保持原样。
+1.7 启动时 RimUnity 已准备两个 Shader，失败 0 项；特效画面由用户另行检查。
+Shader 启动接入已修正：1.7 业务 DLL 现在从 Mod 构造入口安装两个 ShaderDef 的定向 Prefix，早于 Def 材质创建；其他业务补丁保持原静态启动阶段。实机启动日志中两个 Shader 的默认回退为 0 条，首次材质初始化已进入 RimUnity 加载器。仅预热成功不足以证明材质实际使用了自定义 Shader。
+Ratkin 1.7 自身仍通过 LoadFolders 共用 1.6/Assemblies/SYS.dll，背负组件 SYS.CompSheath 由该 DLL 提供。其 1.7/Assemblies/NewRatkin.dll 不包含这一组件，本 Mod 1.7 当前引用共享 SYS，不宣称仅使用 Ratkin 1.7 目录 DLL。

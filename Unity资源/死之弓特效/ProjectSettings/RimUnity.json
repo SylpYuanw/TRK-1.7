@@ -1,0 +1,17 @@
+{
+  "repository": "C:/Users/Administrator/Desktop/天翼种",
+  "shaderTool": "D:/UnityTest/RimUnity/Tools/bin/ShaderTool/RimUnity.ShaderTool.exe",
+  "gameRoot": "D:/Steam/steamapps/common/RimWorld",
+  "auditOnReload": false,
+  "disableCastShadows": false,
+  "disableReceiveShadows": false,
+  "disableLightProbes": false,
+  "disableReflectionProbes": false,
+  "mappings": [
+    {
+      "mod": "鼠鼠收尾人们目前已到245679协会",
+      "bundle": "trk_bowofdeath_win"
+    }
+  ],
+  "resourceOwners": []
+}
