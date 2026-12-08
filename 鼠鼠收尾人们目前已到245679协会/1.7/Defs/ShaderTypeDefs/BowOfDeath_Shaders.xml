@@ -1,13 +1,109 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- 1.7 的两个 Shader 由 DeathBowRimUnityShaderPatch 接管加载。
-       shaderPath 使用本模组 RimUnity 清单中的逻辑路径，宿主包装由 HostAssets.ToHost 提供。 -->
-  <ShaderTypeDef>
+  <!-- 死之弓特效：纯 GLSL 路线，不依赖 RimUnity。
+       GLSL 源位于本模组 1.7/Shaders/，由 Waylith 加载时编译。
+
+       Def 解析链（见 Waylith/ShaderDatabase.TryLoadShader）：
+         GraphicData.shaderType  →  ShaderTypeDef.defName
+         ShaderTypeDef.shaderPath → 取其最后一段 → ShaderDef.defName
+         故 shaderPath 的最后一段必须与本文件下方 ShaderDef 的 defName 一致。
+
+       管线状态依据原 ShaderLab：
+         Tags { Queue=Transparent }
+         Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha
+         ZWrite Off / Cull Off / Lighting Off
+       Blend 的 color 与 alpha 两通道与 Waylith 的 BlendState.Alpha 逐项相同（见 BlendState.cs），
+       故只需 transparent=true，无需 blendMode=Custom。
+
+       textureWrapOverrides 的必要性：
+         Wind／Charge 的噪声采样为 _StartTex(shapeUv * _NoiseScale + 时间滚动)，
+         UV 会超出 [0,1] 并持续滚动。若用默认 Clamp，越界部分取边缘像素，
+         噪声带变成一条拉长的边缘色，风带质感丢失。
+         vanilla 中所有滚动类 shader（MotePsychicSkipInner、Invisible、FishShadow、
+         GravshipLensFlare、MoteGlowCircularScrolling 等 90+ 个）均对滚动纹理设 Repeat。
+        _MainTex 采样为 saturate(...)，UV 被箝在 [0,1]，保持默认 Clamp 即可。
+
+       详见 1.7/Source/死之弓_Unity到Waylith_GLSL迁移技术手册.md -->
+
+  <ShaderDef>
+    <defName>Trk_BowOfDeathAimBase</defName>
+    <shaderProgram>
+      <vertexShaderFileName>Trk_BowOfDeathAimBase.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>Trk_BowOfDeathAimBase.frag.glsl</fragmentShaderFileName>
+      <transparent>true</transparent>
+      <depthWrite>false</depthWrite>
+      <cullMode>None</cullMode>
+      <renderQueue>3000</renderQueue>
+    </shaderProgram>
+  </ShaderDef>
+
+  <ShaderDef>
+    <defName>Trk_BowOfDeathAimCharge</defName>
+    <shaderProgram>
+      <vertexShaderFileName>Trk_BowOfDeathAimCharge.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>Trk_BowOfDeathAimCharge.frag.glsl</fragmentShaderFileName>
+      <transparent>true</transparent>
+      <depthWrite>false</depthWrite>
+      <cullMode>None</cullMode>
+      <renderQueue>3000</renderQueue>
+      <textureWrapOverrides>
+        <li>
+          <key>_StartTex</key>
+          <value>Repeat</value>
+        </li>
+      </textureWrapOverrides>
+    </shaderProgram>
+  </ShaderDef>
+
+  <ShaderDef>
+    <defName>Trk_BowOfDeathAimStreak</defName>
+    <shaderProgram>
+      <vertexShaderFileName>Trk_BowOfDeathAimStreak.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>Trk_BowOfDeathAimStreak.frag.glsl</fragmentShaderFileName>
+      <transparent>true</transparent>
+      <depthWrite>false</depthWrite>
+      <cullMode>None</cullMode>
+      <renderQueue>3000</renderQueue>
+    </shaderProgram>
+  </ShaderDef>
+
+  <ShaderDef>
     <defName>Trk_BowOfDeathAimWind</defName>
-    <shaderPath>Bundles/trk_bowofdeath_win/Assets/Data/Trk.hana/Materials/Trk/BowOfDeathAimWind.shader</shaderPath>
+    <shaderProgram>
+      <vertexShaderFileName>Trk_BowOfDeathAimWind.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>Trk_BowOfDeathAimWind.frag.glsl</fragmentShaderFileName>
+      <transparent>true</transparent>
+      <depthWrite>false</depthWrite>
+      <cullMode>None</cullMode>
+      <renderQueue>3000</renderQueue>
+      <textureWrapOverrides>
+        <li>
+          <key>_StartTex</key>
+          <value>Repeat</value>
+        </li>
+      </textureWrapOverrides>
+    </shaderProgram>
+  </ShaderDef>
+
+  <!-- ShaderTypeDef：shaderPath 用纯 defName，最后一段与上方 ShaderDef.defName 同名即命中，
+       不指向任何文件，也不再走 RimUnity 清单 -->
+  <ShaderTypeDef>
+    <defName>Trk_BowOfDeathAimBase</defName>
+    <shaderPath>Trk_BowOfDeathAimBase</shaderPath>
   </ShaderTypeDef>
+
   <ShaderTypeDef>
     <defName>Trk_BowOfDeathAimCharge</defName>
-    <shaderPath>Bundles/trk_bowofdeath_win/Assets/Data/Trk.hana/Materials/Trk/BowOfDeathAimCharge.shader</shaderPath>
+    <shaderPath>Trk_BowOfDeathAimCharge</shaderPath>
+  </ShaderTypeDef>
+
+  <ShaderTypeDef>
+    <defName>Trk_BowOfDeathAimStreak</defName>
+    <shaderPath>Trk_BowOfDeathAimStreak</shaderPath>
+  </ShaderTypeDef>
+
+  <ShaderTypeDef>
+    <defName>Trk_BowOfDeathAimWind</defName>
+    <shaderPath>Trk_BowOfDeathAimWind</shaderPath>
   </ShaderTypeDef>
 </Defs>
