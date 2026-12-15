@@ -1,5 +1,9 @@
 # 心与处置气场
 
+[转到 RimWorld 1.7 接入、脚本和对比预览](https://github.com/SylpYuanw/Rimworld-Flugel/blob/513dfa041a47075c3afba6d288ebf581d3d94dc7/边狱巴士-心特效/README.md)
+
+TRK 仅保留独立 Unity 工程。派送箱试挂已撤下。[当前三栏预览](https://github.com/SylpYuanw/Rimworld-Flugel/blob/513dfa041a47075c3afba6d288ebf581d3d94dc7/边狱巴士-心特效/预览/Shin-ChargeEnd.mp4) · [独立绘制入口与 Shader 构建脚本](https://github.com/SylpYuanw/Rimworld-Flugel/tree/513dfa041a47075c3afba6d288ebf581d3d94dc7/边狱巴士-心特效)。本工程的贴图、网格、ShaderLab 和预览脚本与该版本一致。
+
 用 Unity 2022.3.35f1 打开本目录。菜单「派送箱 → 导出高功率三栏预览」将 180 帧写入 `%TEMP%/TRK_ShinChargeEnd`。从左到右依次为心、处置气场和合成。独立预览读取本目录的相对路径，无须安装 RimWorld 或启动游戏。
 
 ## 文件分工
