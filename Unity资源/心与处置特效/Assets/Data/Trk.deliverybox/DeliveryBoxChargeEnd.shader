@@ -32,7 +32,7 @@ Shader "Trk/DeliveryBoxChargeEnd"
             sampler2D _SmokeDissolve, _SmokeNoise, _StarTex, _DotTex;
             float4 _Fx;
             struct appdata { float4 vertex : POSITION; float2 uv : TEXCOORD0; float2 slot : TEXCOORD1; };
-            struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float4 state : TEXCOORD1; };
+            struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float4 state : TEXCOORD1; float localHeight : TEXCOORD2; };
 
             float hash(float n)
             {
@@ -62,50 +62,74 @@ Shader "Trk/DeliveryBoxChargeEnd"
                 float c = hash(id + 9.47);
                 float life = kind < 0.5 ? 2.0 + 2.0 * a : (kind < 2.5 ? 1.0 + a : (kind < 4.5 ? 1.5 + a : 0.3 + 0.6 * a));
                 float t = saturate(age / life);
-                float move = age * (1.0 - 0.5 * t);
-                float2 p;
+                // 速度曲线 (1-t)^2 的积分同时控制减速位移和风带旋转。
+                float travel = age * (1.0 - t + t * t / 3.0);
+                float grow = 0.66 + 0.34 * (t + t * t * (1.0 - t));
+                float d = hash(id + 2.86);
+                float e = hash(id + 8.73);
                 float2 xy = v.vertex.xy;
+                float2 p;
+                // 5.5° 正交参考相机。以脚底为原点，屏幕纵向分别投影高度和纵深。
+                const float pitchSin = 0.095846;
+                const float pitchCos = 0.995396;
                 if (kind < 0.5)
                 {
-                    // 贴地火雾以水平投影向两侧扩张。
-                    float2 disk = spin(xy, b * 6.283 + move * 0.4);
-                    p = disk * float2(1.0, 0.32) * (2.6 + c) * sqrt(t) + float2(0, -0.45);
+                    // Fire1 (2) 使用水平面片。角度在出生时确定，扩张曲线为 2t-t²。
+                    float2 disk = spin(xy, b * 6.283185) * (8.0 + 4.0 * c) * t * (2.0 - t);
+                    p = float2(disk.x, pitchSin * disk.y);
                 }
                 else if (kind < 2.5)
                 {
+                    // 两路侧烟来自半径 0.75、开角 60° 的圆锥边缘，各覆盖 90°。
                     float side = kind < 1.5 ? -1.0 : 1.0;
-                    float size = (0.8 + b * 0.36) * (0.33 + 0.67 * t);
-                    p = spin(xy, c * 6.283 + side * t) * size;
-                    p.x += side * (0.22 + 0.20 * b + move * (0.08 + 0.25 * c));
-                    p.y += -0.42 + move * (0.45 + c * 0.48);
+                    float move = (1.5 + b) * travel;
+                    float2 rim = spin(float2(0.75 + 0.866025 * move, 0), (c - 0.5) * 1.570796);
+                    float size = (3.0 + d) * (0.33 + t * (2.0 + t * (-1.99 + 0.66 * t)));
+                    p = float2(side * rim.x, 0.5 * move * pitchCos + rim.y * pitchSin);
+                    p += spin(xy, e * 6.283185) * size;
                 }
                 else if (kind < 3.5)
                 {
-                    // Fx_Mesh_Helix_04 沿局部 Z 升高，水平截面按俯视角压缩。
-                    float2 helix = spin(xy, b * 6.283 + 1.74533 * move) * (0.46 + c * 0.28) * (0.66 + 0.34 * (t + t * t * (1.0 - t)));
-                    p = float2(helix.x, -0.45 + 0.34 * helix.y + v.vertex.z * (0.49 + 0.33 * b));
+                    // Helix_04 的局部 Y 轴翻转 180°，父级绕 X 轴转 90°。
+                    float angle = b * 6.283185 + 1.745329 * travel;
+                    float2 q = spin(xy * (1.5 + 1.5 * float2(c, d)), angle);
+                    p = float2(-q.x, pitchSin * q.y + pitchCos * v.vertex.z * (0.5 + e)) * grow;
                 }
                 else if (kind < 4.5)
                 {
-                    // Fx_Mesh_Torus_Slice_02_Displace 在脚边旋转，保留原网格的起伏与 UV。
-                    float2 ring = spin(xy, 2.356 + 2.356 * b + age * (c - 0.5) * 1.74533);
-                    ring *= (0.30 + a * 0.14) * (0.66 + 0.34 * (t + t * t * (1.0 - t)));
-                    p = float2(ring.x, -0.39 + 0.46 * ring.y + 0.25 * v.vertex.z + 0.08 * t);
+                    // 环片节点局部 Z 缩放为 0.1，俯视方向与螺旋风带相反。
+                    float2 q = spin(xy, 2.356194 * (1.0 + d) + age * (c - 0.5) * 1.745329);
+                    p = float2(q.x, -pitchSin * q.y + pitchCos * v.vertex.z * 0.1) * (1.0 + 0.5 * e) * grow;
                 }
                 else
                 {
-                    float side = b < 0.5 ? -1.0 : 1.0;
-                    float2 size = kind < 5.5 ? float2(0.22, 0.22) * (0.65 + a) : float2(0.035, 0.085 + a * 0.18);
-                    p = spin(xy * size, kind < 5.5 ? b * 6.283 + age * (a - 0.5) : -side * (0.08 + c * 0.55)) * (1.0 - t);
-                    p.x += (b - 0.5) * 1.08 + side * (0.10 + c * 0.52) * move;
-                    p.y += -0.46 + c * 0.33 + move * (0.9 + a * 2.1);
+                    // 星和火星由同一圆盘发射，星光绕中心转动，火星沿速度方向收窄。
+                    float angle = b * 6.283185;
+                    float speed = 1.0 + 4.0 * d;
+                    if (kind < 5.5) angle += (0.1 + 0.9 * e) * travel;
+                    float2 ring = spin(float2(1.5 * sqrt(c), 0), angle);
+                    p = float2(ring.x, speed * travel * pitchCos + ring.y * pitchSin);
+                    float shrink = (1.0 - t) * (1.0 - t);
+                    if (kind < 5.5)
+                    {
+                        float turn = 6.283185 * c + age * (b - 0.5) * 1.745329;
+                        p += spin(xy, turn) * (0.3 + 0.6 * e) * shrink;
+                    }
+                    else
+                    {
+                        float2 size = float2((0.03 + 0.03 * e) * (1.0 - t * t), (0.1 + 0.9 * b) * shrink);
+                        p += xy * size;
+                    }
                 }
 
-                if (t >= 1.0) p = float2(0.0, 0.0);
+                float localHeight = p.y;
+                p = p * 0.66 + float2(0, -0.74);
+                if (t >= 1.0) p = float2(0, 0);
                 v2f o;
                 o.pos = UnityObjectToClipPos(float4(p.x, 0, p.y, 1));
                 o.uv = v.uv;
-                o.state = float4(kind, t, b, age);
+                o.state = float4(kind, t, b, p.x);
+                o.localHeight = localHeight;
                 return o;
             }
 
@@ -118,34 +142,24 @@ Shader "Trk/DeliveryBoxChargeEnd"
                 float clock = _Fx.x;
                 float3 tint;
                 float alpha;
-                if (kind < 2.5)
+                if (kind > 0.5 && kind < 2.5)
                 {
-                    float low = 1.0 - step(0.5, kind);
-                    float peak = lerp(0.17, 0.333, low);
-                    float fade = min(t / peak, (1.0 - t) / (1.0 - peak));
-                    if (kind < 0.5)
-                    {
-                        float2 n = tex2D(_NoiseTex, uv * 5.0 + clock * float2(-0.33,-0.15)).rg - 0.5;
-                        float2 perturbed = uv + n * (0.033 + 0.297 * t);
-                        float d = tex2D(_DissolveTex, perturbed * float2(0.5,0.25)).r;
-                        float mask = tex2D(_SmokeTex, uv).r;
-                        float limit = lerp(0.8, 0.4, t + t * t * (1.0 - t));
-                        alpha = smoothstep(0.0, 0.5, mask * (mask * d + 2.0 * limit - 1.0) + limit - 1.0) * fade * 0.42;
-                    }
-                    else
-                    {
-                        float2 offset = float2(seed, frac(seed * 7.83));
-                        float2 noiseUV = (uv + offset + float2(0, clock * 0.2)) * 0.5;
-                        float2 n = (tex2D(_SmokeNoise, noiseUV).rg - 0.5) * 0.1;
-                        float2 st = uv + (uv - 0.5) * n;
-                        float erosion = tex2D(_SmokeDissolve, st + offset).r;
-                        float mask = tex2D(_SmokeTex, st).r;
-                        alpha = mask * smoothstep(0.5, 1.0, erosion * mask + 0.75 - t * t) * fade * 0.588;
-                    }
-                    tint = lerp(float3(1.0,0.2,0.0), float3(0.5,0.25,0.25), t);
+                    float2 offset = float2(seed, frac(seed * 7.83));
+                    float2 noiseUV = (uv + offset + float2(0, clock * 0.2)) * 0.5;
+                    float2 n = (tex2D(_SmokeNoise, noiseUV).rg - 0.5) * 0.1;
+                    float2 st = uv + (uv - 0.5) * n;
+                    float erosion = tex2D(_SmokeDissolve, st + offset).r;
+                    float mask = tex2D(_SmokeTex, st).r;
+                    float fade = min(t / 0.17, (1.0 - t) / 0.83);
+                    alpha = mask * smoothstep(0.5, 1.0, erosion * mask + 0.75 - t * t) * fade * 0.588;
+                    tint = lerp(float3(1.0,0.2,0.0), float3(0.5,0.25,0.25), saturate(t * 2.0));
+                    tint *= mask * saturate(2.0 - 2.0 * t);
+                    // Compact 的深度淡化以地面为零点，避免侧烟透出脚下平面。
+                    alpha *= saturate(i.localHeight * 2.0);
                 }
                 else if (kind < 4.5)
                 {
+                    // 三路 AuraFire 共用噪声和溶解。火环从四格图选取固定子图。
                     float2 tileUV = uv;
                     if (kind > 3.5)
                     {
@@ -154,12 +168,21 @@ Shader "Trk/DeliveryBoxChargeEnd"
                         tileUV = (clamp(uv, 0.002, 0.998) + corner) * 0.5;
                     }
                     float2 n = tex2D(_NoiseTex, tileUV * 5.0 + float2(-0.33,-0.15) * clock).rg - 0.5;
-                    float strength = kind < 3.5 ? 0.5 : 0.1 + 0.9 * t;
+                    float strength = 0.1 + 0.9 * t * t * (2.0 - t);
+                    if (kind < 0.5) strength *= 0.33;
+                    else if (kind < 3.5) strength = 0.5;
                     float d = tex2D(_DissolveTex, (tileUV + n * strength) * float2(0.5,0.25)).r;
                     float mask;
                     float limit;
                     float curve = t + t * t * (1.0 - t);
-                    if (kind < 3.5)
+                    if (kind < 0.5)
+                    {
+                        mask = tex2D(_SmokeTex, uv).r;
+                        limit = lerp(0.8, 0.4, curve);
+                        tint = lerp(float3(1.0, 0.15, 0.0), float3(0.5, 0.25, 0.25), saturate((t - 0.333) / 0.667));
+                        alpha = saturate(t / 0.333);
+                    }
+                    else if (kind < 3.5)
                     {
                         mask = tex2D(_MainTex, uv).r;
                         limit = lerp(0.75, 0.37, curve);
@@ -170,20 +193,33 @@ Shader "Trk/DeliveryBoxChargeEnd"
                     {
                         mask = tex2D(_FireTex, tileUV).r;
                         limit = lerp(0.60, 0.35, curve);
-                        tint = lerp(float3(1.0, 0.15, 0.0), float3(0.25, 0.1, 0.1), t);
+                        tint = lerp(float3(1.0, 0.15, 0.0), float3(0.25, 0.1, 0.1), saturate(t * 2.0));
                         alpha = saturate(t / 0.17);
                     }
                     float edge = mask * (mask * d + 2.0 * limit - 1.0) + limit - 1.0;
-                    alpha *= smoothstep(0.0, 0.5, edge) * (1.0 - smoothstep(0.90, 1.0, t));
+                    alpha *= smoothstep(0.0, 0.5, edge) * (1.0 - smoothstep(0.93, 1.0, t));
+                    // 常规透明缓冲中补偿高亮截断造成的橙色损失。
+                    tint *= float3(4.5, 6.1, 6.0);
+                }
+                else if (kind < 5.5)
+                {
+                    float star = tex2D(_StarTex, uv).r;
+                    float limit = lerp(0.7, 0.35, smoothstep(0.0, 1.0, t));
+                    alpha = star * smoothstep(0.5, 1.0, star + limit);
+                    tint = lerp(float3(1.0, 0.7, 0.4), float3(0.25, 0.05, 0.05), saturate(t / 0.17)) * (1.0 + 4.0 * star);
                 }
                 else
                 {
-                    float star = tex2D(_StarTex, uv).r;
-                    float dotShape = tex2D(_DotTex, uv).r;
-                    alpha = (kind < 5.5 ? star : dotShape) * 2.5;
-                    tint = lerp(float3(1.0, 0.74, 0.44), float3(1.0, 0.04, 0.0), t);
+                    alpha = tex2D(_DotTex, uv).r;
+                    tint = lerp(float3(1.0, 0.75, 0.5), float3(1.0, 0.0, 0.0), saturate(t / 0.333)) * 10.0;
                 }
-                return float4(saturate(tint), saturate(alpha * _Fx.z));
+                // 将 HDR 亮度转成标准透明混合的覆盖率，边缘渐隐以限制影响范围。
+                alpha *= _Fx.z * (1.0 - smoothstep(1.38, 1.55, abs(i.state.w)));
+                float coverage = saturate(alpha * max(1.0, max(tint.r, max(tint.g, tint.b))));
+                float3 rgb = saturate(tint * alpha / max(coverage, 0.00001));
+                // 仅压缩火焰绿通道的亮端，细火星保留原有的白色高光。
+                if (kind < 4.5) rgb.g -= max(0.0, rgb.g - 0.68) * 0.70;
+                return float4(rgb, coverage);
             }
             ENDCG
         }
