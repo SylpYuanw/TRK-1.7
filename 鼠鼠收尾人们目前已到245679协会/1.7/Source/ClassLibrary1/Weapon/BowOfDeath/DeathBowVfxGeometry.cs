@@ -19,7 +19,7 @@ namespace XIYUNTE
         // 与 PawnRenderUtility.DrawEquipmentAiming 选用 plane10Flip 的区间同步。
         public static float WeaponMirrorSign(float aimAngle) => aimAngle > 200f && aimAngle < 340f ? -1f : 1f;
 
-        // 运行时的 drawLoc 已含持握距离。独立预览从人物原点开始时传入手持距离。
+        // 从射手原点沿瞄准方向加上持握距离，箭心和弓侧风纹共用局部偏移。
         public static Vector3 ArrowOffset(float distance, float aimAngle)
         {
             var local = new Vector3(distance + TipBeyondGrip, 0f, LineSideOffset * WeaponMirrorSign(aimAngle));

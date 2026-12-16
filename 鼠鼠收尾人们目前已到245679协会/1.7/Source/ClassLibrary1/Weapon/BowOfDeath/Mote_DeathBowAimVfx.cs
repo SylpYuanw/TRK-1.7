@@ -8,8 +8,7 @@ namespace XIYUNTE
     {
         protected float AimAngle { get; private set; }
         protected virtual bool FollowWeapon => true;
-        private Vector3 weaponTip;
-        internal bool HasPose { get; private set; }
+        private Vector3 tipOffset;
         private int phase;
 
         internal int Frame => (Find.TickManager.TicksGame + phase) % ShiBowGeometry.CycleTicks;
@@ -21,7 +20,7 @@ namespace XIYUNTE
             Pawn pawn = (Pawn)link1.Target.Thing;
             phase = ShiBowGeometry.Phase(pawn.thingIDNumber);
             AimAngle = pawn.Rotation.AsAngle;
-            HasPose = !FollowWeapon;
+            tipOffset = Vector3.zero;
             exactRotation = 0f;
             UpdateAim(pawn);
             Graphic_DeathBowWindMote.Bind(Graphic.MatSingle);
@@ -39,26 +38,25 @@ namespace XIYUNTE
         {
             var warmup = pawn.stances?.curStance as Stance_Warmup;
             bool aiming = warmup != null && warmup.verb is Verb_DeathBowShot && warmup.verb.WarmingUp;
-            if (!FollowWeapon && aiming && warmup.focusTarg.IsValid)
+            if (!aiming) return false;
+            if (warmup.focusTarg.IsValid)
             {
                 Vector3 delta = warmup.focusTarg.CenterVector3 - pawn.DrawPos;
                 delta.y = 0f;
                 if (delta.sqrMagnitude >= 0.01f) AimAngle = delta.AngleFlat();
             }
-            return aiming;
+            // 两个弓前网格在预热期间独立定位，停瞄时保留最后的局部偏移。
+            if (FollowWeapon && pawn.equipment?.Primary is Thing_DeathBow bow)
+            {
+                float distance = (0.4f + bow.def.equippedDistanceOffset) * pawn.ageTracker.CurLifeStage.equipmentDrawDistanceFactor;
+                tipOffset = DeathBowVfxGeometry.ArrowOffset(distance, AimAngle)
+                    + bow.GetComp<CompEquippable_DeathBow>().AppliedAimOffset;
+                exactRotation = DeathBowVfxGeometry.Rotation(AimAngle);
+            }
+            return true;
         }
 
-        internal void SetWeaponPose(Vector3 tip, float angle)
-        {
-            weaponTip = tip;
-            AimAngle = angle;
-            exactRotation = DeathBowVfxGeometry.Rotation(angle);
-            HasPose = true;
-        }
-
-        // 仅接管平面坐标，绘制高度仍由各 Mote 的 altitudeLayer 决定。
-        public override Vector3 DrawPos => FollowWeapon && HasPose
-            ? new Vector3(weaponTip.x, base.DrawPos.y, weaponTip.z) : base.DrawPos;
+        public override Vector3 DrawPos => FollowWeapon ? base.DrawPos + tipOffset : base.DrawPos;
 
         internal Vector3 DrawScale
         {

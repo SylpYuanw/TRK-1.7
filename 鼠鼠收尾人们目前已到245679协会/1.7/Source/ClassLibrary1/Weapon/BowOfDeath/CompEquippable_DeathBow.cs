@@ -46,6 +46,9 @@ namespace XIYUNTE
 
         private Mote aimChargeVfx;
 
+        // 本次预热中武器绘制实际应用的世界偏移，独立于箭心和风纹的局部偏移。
+        internal Vector3 AppliedAimOffset { get; set; }
+
         private VerbProperties dormantProps;
 
         public Properties_DeathBow Props => props as Properties_DeathBow;
@@ -378,29 +381,17 @@ namespace XIYUNTE
             {
                 return;
             }
+            AppliedAimOffset = Vector3.zero;
             EnsureAimVfx(ref aimVfx, DeathBowDefOf.BowOfDeath_AimVfx, pawn);
             EnsureAimVfx(ref aimStreakVfx, DeathBowDefOf.BowOfDeath_AimStreakVfx, pawn);
             EnsureAimVfx(ref aimChargeVfx, DeathBowDefOf.BowOfDeath_AimChargeVfx, pawn);
         }
 
-        // 直接使用本次手持绘制的弓心，保留种族、装备节点和四向参数产生的位移。
-        internal void SyncAimVfx(Vector3 bowCenter, float angle)
-        {
-            if (!(aimStreakVfx is Mote_DeathBowAimStreakVfx core) || !core.Spawned
-                || !(aimChargeVfx is Mote_DeathBowAimChargeVfx wind) || !wind.Spawned
-                || core.link1.Target.Thing != EquippedPawn)
-                return;
-
-            Vector3 tip = bowCenter + DeathBowVfxGeometry.ArrowOffset(0f, angle);
-            core.SetWeaponPose(tip, angle);
-            wind.SetWeaponPose(tip, angle);
-        }
-
-        // 离屏射手可能尚未绘制过弓，弹丸仍从原版发射点起飞。
+        // 射出时读取当前射手仍在场的箭心位置。
         internal Vector3 ShotOrigin(Thing shooter, Vector3 origin)
         {
             if (aimStreakVfx is Mote_DeathBowAimStreakVfx core && core.Spawned
-                && core.HasPose && core.link1.Target.Thing == shooter)
+                && core.link1.Target.Thing == shooter)
             {
                 Vector3 tip = core.DrawPos;
                 tip.y = origin.y;

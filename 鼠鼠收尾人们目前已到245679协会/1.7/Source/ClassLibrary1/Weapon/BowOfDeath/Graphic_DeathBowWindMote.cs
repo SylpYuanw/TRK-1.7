@@ -26,7 +26,6 @@ namespace XIYUNTE
         public override void DrawWorker(Vector3 loc, Rot4 rot, ThingDef thingDef, Thing thing, float extraRotation)
         {
             var mote = (Mote_DeathBowAimVfxBase)thing;
-            if (!mote.HasPose) return;
             var color = Color * mote.instanceColor;
             color.a *= mote.Alpha;
             if (color.a <= 0f) return;
