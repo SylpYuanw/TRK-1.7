@@ -363,8 +363,7 @@ namespace XIYUNTE
             stageSwitchVfx = MoteMaker.MakeAttachedOverlay(pawn, DeathBowDefOf.BowOfDeath_StageVfx, Vector3.zero);
         }
 
-        // 蓄力特效:瞄准开始时在装备者身上同时挂三层 Mote —— 主体层(反复淡出)、流线层(长轴指向瞄准方向、
-        // 沿瞄准方向前移)与扩散层(箭头处沿瞄准方向向后推移)。
+        // 四阶瞄准同时挂载身侧气流、箭轴亮线和弓侧红弧，三个 Mote 共用射手时钟。
         // 时长、贴图与"停止维护即淡出"的规则都写在 Defs/Misc/Mote_BowOfDeath.xml,这里只负责生成一次。
         // 仍在使用同一枚时直接复用,避免 AI 反复重新瞄准把淡入打断、或叠出多枚特效。
         public void Notify_AimStarted()
@@ -382,6 +381,19 @@ namespace XIYUNTE
             EnsureAimVfx(ref aimVfx, DeathBowDefOf.BowOfDeath_AimVfx, pawn);
             EnsureAimVfx(ref aimStreakVfx, DeathBowDefOf.BowOfDeath_AimStreakVfx, pawn);
             EnsureAimVfx(ref aimChargeVfx, DeathBowDefOf.BowOfDeath_AimChargeVfx, pawn);
+        }
+
+        // 直接使用本次手持绘制的弓心，保留种族、装备节点和四向参数产生的位移。
+        internal void SyncAimVfx(Vector3 bowCenter, float angle)
+        {
+            if (!(aimStreakVfx is Mote_DeathBowAimStreakVfx core) || !core.Spawned
+                || !(aimChargeVfx is Mote_DeathBowAimChargeVfx wind) || !wind.Spawned
+                || core.link1.Target.Thing != EquippedPawn)
+                return;
+
+            Vector3 tip = bowCenter + DeathBowVfxGeometry.ArrowOffset(0f, angle);
+            core.SetWeaponPose(tip, angle);
+            wind.SetWeaponPose(tip, angle);
         }
 
         // 已有存活实例且宿主相同时复用,宿主已变或已销毁时重建。

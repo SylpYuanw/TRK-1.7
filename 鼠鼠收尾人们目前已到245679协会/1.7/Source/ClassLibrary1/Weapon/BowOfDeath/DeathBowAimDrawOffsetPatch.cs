@@ -17,8 +17,9 @@ namespace XIYUNTE
                 return;
             }
 
-            Properties_DeathBow props = bow.GetComp<CompEquippable_DeathBow>().Props;
-            drawLoc += OffsetFor(props, aimAngle);
+            var equipment = bow.GetComp<CompEquippable_DeathBow>();
+            drawLoc += OffsetFor(equipment.Props, aimAngle);
+            equipment.SyncAimVfx(drawLoc, aimAngle);
         }
 
         // 武器与附着在弓上的蓄力特效共用四向世界偏移。
