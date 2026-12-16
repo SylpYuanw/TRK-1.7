@@ -6,7 +6,7 @@ namespace XIYUNTE
     {
         // 局部原点为手持图中心，箭心和弓侧风纹在握柄侧共用一个发射点。
         private const float TipBeyondGrip = 0.831f;
-        private const float LineSideOffset = -0.2f;
+        private const float LineSideOffset = -0.15f;
 
         public static float MirrorSign(float aimAngle)
         {
@@ -24,6 +24,12 @@ namespace XIYUNTE
         {
             var local = new Vector3(distance + TipBeyondGrip, 0f, LineSideOffset * WeaponMirrorSign(aimAngle));
             return Quaternion.AngleAxis(Rotation(aimAngle), Vector3.up) * local;
+        }
+
+        // 从当前箭尖沿流线退回持握处，保留完整的侧移和手持绘制偏移。
+        internal static Vector3 StreakCenter(Vector3 tip, float rotation)
+        {
+            return tip - Quaternion.AngleAxis(rotation, Vector3.up) * new Vector3(TipBeyondGrip, 0f, 0f);
         }
     }
 }

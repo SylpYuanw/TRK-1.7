@@ -387,17 +387,11 @@ namespace XIYUNTE
             EnsureAimVfx(ref aimChargeVfx, DeathBowDefOf.BowOfDeath_AimChargeVfx, pawn);
         }
 
-        // 射出时读取当前射手仍在场的箭心位置。
-        internal Vector3 ShotOrigin(Thing shooter, Vector3 origin)
+        // 射出时共用当前射手的蓄力流线位置和旋转。
+        internal Mote_DeathBowAimStreakVfx AimStreakFor(Thing shooter)
         {
-            if (aimStreakVfx is Mote_DeathBowAimStreakVfx core && core.Spawned
-                && core.link1.Target.Thing == shooter)
-            {
-                Vector3 tip = core.DrawPos;
-                tip.y = origin.y;
-                return tip;
-            }
-            return origin;
+            return aimStreakVfx is Mote_DeathBowAimStreakVfx core && core.Spawned
+                && core.link1.Target.Thing == shooter ? core : null;
         }
 
         // 已有存活实例且宿主相同时复用,宿主已变或已销毁时重建。
