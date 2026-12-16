@@ -30,11 +30,24 @@ namespace XIYUNTE
             var color = Color * mote.instanceColor;
             color.a *= mote.Alpha;
             if (color.a <= 0f) return;
+            DrawPart(mote.MeshFor(geometry), MatSingle, mote.DrawPos, mote.exactRotation, mote.DrawScale, color, mote.Parameters);
+        }
+
+        internal static void DrawFlight(Material material, Vector3 tip, float angle, int frame)
+        {
+            Bind(material);
+            var fx = new Vector4(frame, ShiBowGeometry.WorldScale, ShiBowGeometry.OriginX, ShiBowGeometry.OriginY);
+            DrawPart(geometry.Core, material, tip, DeathBowVfxGeometry.Rotation(angle),
+                new Vector3(1f, 1f, DeathBowVfxGeometry.WeaponMirrorSign(angle)), Color.white, fx);
+        }
+
+        private static void DrawPart(Mesh mesh, Material material, Vector3 position, float rotation, Vector3 scale, Color color, Vector4 fx)
+        {
             Block.Clear();
             Block.SetColor(ColorId, color);
-            Block.SetVector(FxId, mote.Parameters);
-            var matrix = Matrix4x4.TRS(mote.DrawPos, Quaternion.AngleAxis(mote.exactRotation, Vector3.up), mote.DrawScale);
-            Graphics.DrawMesh(mote.MeshFor(geometry), matrix, MatSingle, 0, null, 0, Block, ShadowCastingMode.Off, false);
+            Block.SetVector(FxId, fx);
+            var matrix = Matrix4x4.TRS(position, Quaternion.AngleAxis(rotation, Vector3.up), scale);
+            Graphics.DrawMesh(mesh, matrix, material, 0, null, 0, Block, ShadowCastingMode.Off, false);
         }
     }
 }

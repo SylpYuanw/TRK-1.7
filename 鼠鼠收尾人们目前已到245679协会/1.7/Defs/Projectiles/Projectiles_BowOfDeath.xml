@@ -59,13 +59,15 @@
   <ThingDef ParentName="BaseBullet">
     <defName>BowOfDeath_Arrow_StageFour</defName>
     <label>Arrow of Death</label>
-    <thingClass>XIYUNTE.Projectile_DeathBowArrow</thingClass>
+    <thingClass>XIYUNTE.Projectile_DeathBowFlash</thingClass>
     <graphicData>
-      <texPath>Weapon/Bow_of_Death_Arrow</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(2,2)</drawSize>
+      <texPath>Trk/ShiBow/Fx_T_Shape_Dot_01_hw</texPath>
+      <graphicClass>XIYUNTE.Graphic_DeathBowFlight</graphicClass>
+      <shaderType>Trk_BowOfDeathShi</shaderType>
+      <ignoreThingDrawColor>true</ignoreThingDrawColor>
     </graphicData>
     <projectile>
+      <useGraphicClass>true</useGraphicClass>
       <damageDef>Arrow</damageDef>
       <damageAmountBase>66</damageAmountBase>
       <armorPenetrationBase>0.933</armorPenetrationBase>

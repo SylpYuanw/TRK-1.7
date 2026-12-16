@@ -396,6 +396,19 @@ namespace XIYUNTE
             wind.SetWeaponPose(tip, angle);
         }
 
+        // 离屏射手可能尚未绘制过弓，弹丸仍从原版发射点起飞。
+        internal Vector3 ShotOrigin(Thing shooter, Vector3 origin)
+        {
+            if (aimStreakVfx is Mote_DeathBowAimStreakVfx core && core.Spawned
+                && core.HasPose && core.link1.Target.Thing == shooter)
+            {
+                Vector3 tip = core.DrawPos;
+                tip.y = origin.y;
+                return tip;
+            }
+            return origin;
+        }
+
         // 已有存活实例且宿主相同时复用,宿主已变或已销毁时重建。
         private void EnsureAimVfx(ref Mote mote, ThingDef def, Pawn pawn)
         {

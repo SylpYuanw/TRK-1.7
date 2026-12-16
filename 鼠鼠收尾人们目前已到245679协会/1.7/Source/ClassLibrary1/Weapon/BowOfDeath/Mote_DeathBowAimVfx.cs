@@ -19,7 +19,7 @@ namespace XIYUNTE
         {
             base.SpawnSetup(map, respawningAfterLoad);
             Pawn pawn = (Pawn)link1.Target.Thing;
-            phase = (pawn.thingIDNumber & 1023) * 137 % ShiBowGeometry.CycleTicks;
+            phase = ShiBowGeometry.Phase(pawn.thingIDNumber);
             AimAngle = pawn.Rotation.AsAngle;
             HasPose = !FollowWeapon;
             exactRotation = 0f;

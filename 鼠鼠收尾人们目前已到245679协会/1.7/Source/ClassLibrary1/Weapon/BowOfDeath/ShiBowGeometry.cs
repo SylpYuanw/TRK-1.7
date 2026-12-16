@@ -8,6 +8,7 @@ namespace XIYUNTE
     internal sealed class ShiBowGeometry
     {
         internal const int CycleTicks = 600;
+        internal static int Phase(int shooterId) => (shooterId & 1023) * 137 % CycleTicks;
         internal const float OriginX = 4.454f;
         internal const float OriginY = 3.1f;
         internal const float WorldScale = 1.231f / OriginX;

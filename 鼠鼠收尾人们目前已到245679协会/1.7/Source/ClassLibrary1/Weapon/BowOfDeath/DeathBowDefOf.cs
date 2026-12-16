@@ -28,6 +28,10 @@ namespace XIYUNTE
         // 蓄力流线层(沿瞄准方向定向)的 Mote 定义(Defs/Misc/Mote_BowOfDeath.xml)。
         public static ThingDef BowOfDeath_AimStreakVfx;
 
+        public static FleckDef BowOfDeath_Release;
+        public static FleckDef BowOfDeath_Impact;
+        public static FleckDef BowOfDeath_Embers;
+
         static DeathBowDefOf()
         {
             DefOfHelper.EnsureInitializedInCtor(typeof(DeathBowDefOf));
