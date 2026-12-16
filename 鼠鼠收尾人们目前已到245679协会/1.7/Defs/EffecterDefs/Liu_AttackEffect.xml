@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <FleckDef ParentName="RK_DeliveryBox_AttackFleckBase">
+    <defName>RK_Liu_LongSword_FlameSlash</defName>
+    <fadeInTime>0.02</fadeInTime>
+    <solidTime>0.06</solidTime>
+    <fadeOutTime>0.17</fadeOutTime>
+    <graphicData>
+      <texPath>Trk/Liu/LiuFlameSlash</texPath>
+      <drawSize>2.15</drawSize>
+    </graphicData>
+  </FleckDef>
+
+  <FleckDef ParentName="RK_DeliveryBox_AttackFleckBase">
+    <defName>RK_Liu_LongSword_FlameEmbers</defName>
+    <fadeInTime>0.13</fadeInTime>
+    <solidTime>0.02</solidTime>
+    <fadeOutTime>0.25</fadeOutTime>
+    <growthRate>0.65</growthRate>
+    <graphicData>
+      <texPath>Trk/Liu/LiuFlameEmbers</texPath>
+      <drawSize>1.5</drawSize>
+    </graphicData>
+  </FleckDef>
+
+  <!-- 贴图朝东。火刃沿挥击方向切过两者之间，余烬在靠近目标的一侧渐亮并向前飘散。 -->
+  <EffecterDef>
+    <defName>RK_Liu_LongSword_AttackEffect</defName>
+    <children>
+      <li>
+        <subEffecterClass>SubEffecter_SprayerTriggered</subEffecterClass>
+        <fleckDef>RK_Liu_LongSword_FlameSlash</fleckDef>
+        <spawnLocType>BetweenPositions</spawnLocType>
+        <rotation>-90~-90</rotation>
+      </li>
+      <li>
+        <subEffecterClass>SubEffecter_SprayerTriggered</subEffecterClass>
+        <fleckDef>RK_Liu_LongSword_FlameEmbers</fleckDef>
+        <spawnLocType>BetweenPositions</spawnLocType>
+        <positionLerpFactor>0.35</positionLerpFactor>
+        <rotation>-90~-90</rotation>
+        <fleckUsesAngleForVelocity>true</fleckUsesAngleForVelocity>
+        <angle>0~0</angle>
+        <speed>0.65~0.65</speed>
+      </li>
+    </children>
+  </EffecterDef>
+</Defs>

@@ -89,6 +89,11 @@
       </skillRequirements>
       <displayPriority>78271</displayPriority>
     </recipeMaker>
+    <modExtensions>
+      <li Class="XIYUNTE.MeleeAttackEffectExtension">
+        <attackEffecter>RK_Liu_LongSword_AttackEffect</attackEffecter>
+      </li>
+    </modExtensions>
     <comps>
       <li Class="NewRatkin.CompProperties_WeaponGripType">
         <gripTypes>
