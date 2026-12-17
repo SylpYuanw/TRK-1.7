@@ -29,7 +29,33 @@ namespace XIYUNTE
             var color = Color * mote.instanceColor;
             color.a *= mote.Alpha;
             if (color.a <= 0f) return;
+            if (mote is Mote_DeathBowAimVfx body)
+            {
+                DrawBody(body, color);
+                return;
+            }
             DrawPart(mote.MeshFor(geometry), MatSingle, mote.DrawPos, mote.exactRotation, mote.DrawScale, color, mote.Parameters);
+        }
+
+        private void DrawBody(Mote_DeathBowAimVfx body, Color color)
+        {
+            var fx = body.Parameters;
+            DeathBowVfxGeometry.BodyWind(body.AimAngle, out fx.z, out float eastWeight);
+            var position = body.DrawPos;
+            var scale = body.DrawScale;
+            // 固定混合顺序，跨过正南或正北时保持两面风纹的叠放关系。区间外只绘制一次。
+            if (eastWeight > 0f)
+            {
+                var east = color;
+                east.a *= eastWeight;
+                DrawPart(geometry.Body, MatSingle, position, 0f, scale, east, fx);
+            }
+            if (eastWeight < 1f)
+            {
+                scale.x = -scale.x;
+                color.a *= 1f - eastWeight;
+                DrawPart(geometry.Body, MatSingle, position, 0f, scale, color, fx);
+            }
         }
 
         internal static void DrawFlight(Material material, Vector3 tip, float angle, int frame)

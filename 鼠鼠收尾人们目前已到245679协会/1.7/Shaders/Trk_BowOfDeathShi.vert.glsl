@@ -135,14 +135,17 @@ void main()
     float _S2 = v_layer_0.y;
 
 #line 149
-    bool _S3;
+    bool _S3 = kind_0 < 0.5;
 
 #line 149
-    if(kind_0 < 0.5)
+    bool _S4;
+
+#line 149
+    if(_S3)
     {
 
 #line 149
-        _S3 = true;
+        _S4 = true;
 
 #line 149
     }
@@ -154,7 +157,7 @@ void main()
         {
 
 #line 149
-            _S3 = kind_0 < 4.5;
+            _S4 = kind_0 < 4.5;
 
 #line 149
         }
@@ -162,7 +165,7 @@ void main()
         {
 
 #line 149
-            _S3 = false;
+            _S4 = false;
 
 #line 149
         }
@@ -180,7 +183,7 @@ void main()
     float cutoff_0;
 
 #line 149
-    if(_S3)
+    if(_S4)
     {
 
 #line 149
@@ -197,7 +200,7 @@ void main()
         {
 
 #line 149
-            _S3 = kind_0 < 3.5;
+            _S4 = kind_0 < 3.5;
 
 #line 149
         }
@@ -205,13 +208,13 @@ void main()
         {
 
 #line 149
-            _S3 = false;
+            _S4 = false;
 
 #line 149
         }
 
 #line 149
-        if(_S3)
+        if(_S4)
         {
 
 #line 149
@@ -224,10 +227,10 @@ void main()
         vec4 state_0 = RU_tex2Dlod_Motion_0(vec4(v_layer_0.y, row_0, 0.0, 0.0));
 
 #line 149
-        float _S4 = state_0.x;
+        float _S5 = state_0.x;
 
 #line 149
-        float _S5 = state_0.y;
+        float _S6 = state_0.y;
 
 #line 149
         float alpha_1 = state_0.w;
@@ -236,13 +239,13 @@ void main()
         xy_0 = xy_0 * alpha_1;
 
 #line 149
-        red_0 = _S4;
+        red_0 = _S5;
 
 #line 149
         alpha_0 = alpha_1;
 
 #line 149
-        cutoff_0 = _S5;
+        cutoff_0 = _S6;
 
 #line 149
     }
@@ -262,10 +265,76 @@ void main()
     }
 
 #line 149
-    vec2 p_1 = (xy_0 - RU_Material_0._Fx.zw) * RU_Material_0._Fx.y;
+    OutputData_0 o_0;
 
 #line 149
-    OutputData_0 o_0;
+    vec2 _S7 = (xy_0 - RU_Material_0._Fx.zw) * RU_Material_0._Fx.y;
+
+#line 149
+    vec2 p_1;
+
+#line 149
+    if(kind_0 < 2.5)
+    {
+
+#line 149
+        vec2 raw_0 = xy_0 * RU_Material_0._Fx.y;
+
+#line 149
+        if(kind_0 > 1.5)
+        {
+
+#line 149
+            float _S8 = raw_0.y;
+
+#line 149
+            p_1 = vec2((raw_0.x - (-0.18000000715255737 - 0.23999999463558197 * _S8)) * 0.54000002145767212, -0.2800000011920929 + _S8 * 0.72000002861022949 - 0.31000000238418579);
+
+#line 149
+        }
+        else
+        {
+
+#line 149
+            float center_0;
+
+#line 149
+            if(_S3)
+            {
+
+#line 149
+                center_0 = 0.05000000074505806 - 0.62000000476837158 * raw_0.y;
+
+#line 149
+            }
+            else
+            {
+
+#line 149
+                center_0 = 0.31999999284744263 - 0.72000002861022949 * raw_0.y;
+
+#line 149
+            }
+
+#line 149
+            float rise_0 = raw_0.y * 0.92000001668930054 - 0.18000000715255737;
+
+#line 149
+            p_1 = vec2((raw_0.x - center_0) * 0.69999998807907104 - RU_Material_0._Fx.z * rise_0, -0.2800000011920929 + rise_0);
+
+#line 149
+        }
+
+#line 149
+    }
+    else
+    {
+
+#line 149
+        p_1 = _S7;
+
+#line 149
+    }
 
 #line 149
     o_0.pos_0 = UnityObjectToClipPos_0(vec4(p_1.x, 0.0, p_1.y, 1.0));
@@ -280,19 +349,19 @@ void main()
     o_0.height_0 = xy_0.y;
 
 #line 149
-    OutputData_0 _S6 = o_0;
+    OutputData_0 _S9 = o_0;
 
 #line 149
     gl_Position = o_0.pos_0;
 
 #line 149
-    entryPointParam_vert_uv_0 = _S6.uv_1;
+    entryPointParam_vert_uv_0 = _S9.uv_1;
 
 #line 149
-    entryPointParam_vert_params0_0 = _S6.params0_0;
+    entryPointParam_vert_params0_0 = _S9.params0_0;
 
 #line 149
-    entryPointParam_vert_height_0 = _S6.height_0;
+    entryPointParam_vert_height_0 = _S9.height_0;
 
 #line 149
     return;

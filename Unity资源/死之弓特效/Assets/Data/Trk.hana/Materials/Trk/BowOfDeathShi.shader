@@ -10,7 +10,7 @@ Shader "Trk/BowOfDeathShi"
         _Warp ("Noise 12", 2D) = "gray" {}
         _Motion ("Particle positions", 2D) = "black" {}
         _Color ("Tint", Color) = (1,1,1,1)
-        _Fx ("Frame, scale, pivot X, pivot Y", Vector) = (0,1,0,0)
+        _Fx ("Frame, scale, pivot X or body slope, pivot Y", Vector) = (0,1,0,0)
     }
     SubShader
     {
@@ -54,6 +54,25 @@ Shader "Trk/BowOfDeathShi"
                 }
                 OutputData o;
                 float2 p = (xy - _Fx.zw) * _Fx.y;
+                if (kind < 2.5)
+                {
+                    // 身体网格以素材地面为高度零点。三组可见中线按十秒粒子周期分别拟合，坐标单位为格。
+                    float2 raw = xy * _Fx.y;
+                    float sourceY = -0.28;
+                    if (kind > 1.5)
+                    {
+                        // 贴地波纹围绕脚源收拢，维持水平。
+                        float center = -0.18 - 0.24 * raw.y;
+                        p = float2((raw.x - center) * 0.54, sourceY + raw.y * 0.72 - 0.31);
+                    }
+                    else
+                    {
+                        // 火星与双风带先消除素材自带斜率，再按瞄准角共同后倾。遮罩仍取原始高度。
+                        float center = kind < 0.5 ? 0.05 - 0.62 * raw.y : 0.32 - 0.72 * raw.y;
+                        float rise = raw.y * 0.92 - 0.18;
+                        p = float2((raw.x - center) * 0.70 - _Fx.z * rise, sourceY + rise);
+                    }
+                }
                 o.pos = UnityObjectToClipPos(float4(p.x, 0, p.y, 1));
                 o.uv = v.uv;
                 o.params0 = float4(kind,red,alpha,cutoff);

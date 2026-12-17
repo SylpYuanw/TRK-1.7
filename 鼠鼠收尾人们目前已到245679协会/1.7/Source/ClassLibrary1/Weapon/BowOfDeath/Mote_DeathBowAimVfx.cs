@@ -6,7 +6,7 @@ namespace XIYUNTE
     // 三个 Mote 由同一射手的时钟驱动。停瞄后保留最后姿态，按各 Def 的维护时限结束。
     public abstract class Mote_DeathBowAimVfxBase : MoteAttached
     {
-        protected float AimAngle { get; private set; }
+        internal float AimAngle { get; private set; }
         protected virtual bool FollowWeapon => true;
         private Vector3 tipOffset;
         private int phase;
@@ -64,7 +64,6 @@ namespace XIYUNTE
             {
                 var scale = ExactScale;
                 if (FollowWeapon) scale.z *= DeathBowVfxGeometry.WeaponMirrorSign(AimAngle);
-                else scale.x *= DeathBowVfxGeometry.MirrorSign(AimAngle);
                 return scale;
             }
         }
@@ -75,6 +74,7 @@ namespace XIYUNTE
 
     public class Mote_DeathBowAimVfx : Mote_DeathBowAimVfxBase
     {
+        public override float Alpha => base.Alpha * 0.7f;
         protected override bool FollowWeapon => false;
         internal override Mesh MeshFor(ShiBowGeometry geometry) => geometry.Body;
     }
