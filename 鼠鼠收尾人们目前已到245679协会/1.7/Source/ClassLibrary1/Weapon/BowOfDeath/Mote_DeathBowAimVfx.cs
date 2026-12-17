@@ -8,6 +8,7 @@ namespace XIYUNTE
     {
         internal float AimAngle { get; private set; }
         protected virtual bool FollowWeapon => true;
+        protected virtual float AxialOffset => 0f;
         private Vector3 tipOffset;
         private int phase;
 
@@ -49,7 +50,7 @@ namespace XIYUNTE
             if (FollowWeapon && pawn.equipment?.Primary is Thing_DeathBow bow)
             {
                 float distance = (0.4f + bow.def.equippedDistanceOffset) * pawn.ageTracker.CurLifeStage.equipmentDrawDistanceFactor;
-                tipOffset = DeathBowVfxGeometry.ArrowOffset(distance, AimAngle)
+                tipOffset = DeathBowVfxGeometry.ArrowOffset(distance + AxialOffset, AimAngle)
                     + bow.GetComp<CompEquippable_DeathBow>().AppliedAimOffset;
                 exactRotation = DeathBowVfxGeometry.Rotation(AimAngle);
             }
@@ -74,13 +75,14 @@ namespace XIYUNTE
 
     public class Mote_DeathBowAimVfx : Mote_DeathBowAimVfxBase
     {
-        public override float Alpha => base.Alpha * 0.7f;
+        public override float Alpha => base.Alpha * 0.85f;
         protected override bool FollowWeapon => false;
         internal override Mesh MeshFor(ShiBowGeometry geometry) => geometry.Body;
     }
 
     public class Mote_DeathBowAimStreakVfx : Mote_DeathBowAimVfxBase
     {
+        protected override float AxialOffset => -0.1f;
         internal override Mesh MeshFor(ShiBowGeometry geometry) => geometry.Core;
     }
 

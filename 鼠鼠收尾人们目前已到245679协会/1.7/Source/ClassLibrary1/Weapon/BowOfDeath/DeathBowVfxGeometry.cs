@@ -4,18 +4,18 @@ namespace XIYUNTE
 {
     public static class DeathBowVfxGeometry
     {
-        // 局部原点为手持图中心，箭心和弓侧风纹在握柄侧共用一个发射点。
+        // 局部原点为手持图中心，箭心和弓侧风纹共用握柄侧偏移。
         private const float TipBeyondGrip = 0.831f;
         private const float LineSideOffset = -0.15f;
 
-        // 身体风以竖直为基准，左右最大后倾 30°。南北交界沿用 AimWind 的双向混合区间。
+        // 贴身风轴以竖直为基准，左右最大后倾 30°。南北交界按半宽区间混合。
         internal static void BodyWind(float aimAngle, out float slope, out float eastWeight)
         {
             float side = Mathf.Sin(aimAngle * Mathf.Deg2Rad);
             float horizontal = Mathf.Abs(side);
             if (horizontal < 0.00001f) horizontal = 0f;
             slope = Mathf.Tan(30f * Mathf.Deg2Rad * horizontal);
-            float weight = Mathf.SmoothStep(0.5f, 1f, horizontal / 0.2f);
+            float weight = Mathf.SmoothStep(0.5f, 1f, horizontal / 0.1f);
             eastWeight = side < 0f ? 1f - weight : weight;
         }
 

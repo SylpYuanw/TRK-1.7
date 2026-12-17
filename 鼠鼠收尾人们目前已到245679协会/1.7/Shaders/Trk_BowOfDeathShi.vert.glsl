@@ -326,6 +326,9 @@ void main()
         }
 
 #line 149
+        p_1 = mix(vec2(raw_0.x, (xy_0.y - RU_Material_0._Fx.w) * RU_Material_0._Fx.y), p_1, vec2(0.5));
+
+#line 149
     }
     else
     {

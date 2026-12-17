@@ -72,6 +72,10 @@ Shader "Trk/BowOfDeathShi"
                         float rise = raw.y * 0.92 - 0.18;
                         p = float2((raw.x - center) * 0.70 - _Fx.z * rise, sourceY + rise);
                     }
+                    // 身体层的原始横向枢轴为零，_Fx.z 仅存斜率。各顶点取原始位置和贴身位置的中点。
+                    const float bodyFit = 0.5;
+                    float2 original = float2(raw.x, (xy.y - _Fx.w) * _Fx.y);
+                    p = lerp(original, p, bodyFit);
                 }
                 o.pos = UnityObjectToClipPos(float4(p.x, 0, p.y, 1));
                 o.uv = v.uv;
